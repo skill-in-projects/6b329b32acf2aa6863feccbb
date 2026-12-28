@@ -11,10 +11,19 @@ export const RUN_STATUS_LABELS = {
   stopped: 'Stopped',
 }
 
-export function responseLabel(code) {
-  if (code === 200) return '200 OK'
-  if (code === 429) return '429 Too many requests'
-  return String(code)
+export function responseLabel(item) {
+  if (item.refreshResult === 'refreshed') return 'Token refreshed'
+  if (item.refreshResult === 'refused') return 'Refresh refused'
+  if (item.responseCode === 200) return '200 OK'
+  if (item.responseCode === 429) return '429 Too many requests'
+  if (item.responseCode === 401) return '401 Not authorised'
+  return String(item.responseCode)
+}
+
+export function responseClass(item) {
+  if (item.refreshResult === 'refreshed') return 'running'
+  if (item.responseCode === 200) return 'succeeded'
+  return 'failed'
 }
 
 export function waitLabel(waitMs) {

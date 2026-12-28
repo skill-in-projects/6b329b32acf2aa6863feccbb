@@ -266,6 +266,24 @@ th.amount {
   color: var(--danger);
 }
 
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid #fca5a5;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.banner strong {
+  display: block;
+}
+
 .pill.stopped {
   background: #fef3c7;
   color: #92400e;

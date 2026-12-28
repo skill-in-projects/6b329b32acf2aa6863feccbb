@@ -14,6 +14,9 @@ export default function VendorPanel() {
   const [rateForm, setRateForm] = useState({ page: '', tries: '0' })
   const [rateNote, setRateNote] = useState(null)
   const [rateSaving, setRateSaving] = useState(false)
+  const [deniedForm, setDeniedForm] = useState('')
+  const [loginNote, setLoginNote] = useState(null)
+  const [loginSaving, setLoginSaving] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -22,6 +25,7 @@ export default function VendorPanel() {
         if (!active) return
         setVendor(data)
         setRateForm({ page: data.rateLimitPage ?? '', tries: String(data.rateLimitTries) })
+        setDeniedForm(data.deniedPage ?? '')
         setStatus('ready')
       })
       .catch(() => {
@@ -49,6 +53,37 @@ export default function VendorPanel() {
     } finally {
       setOutageSaving(false)
     }
+  }
+
+  // Saves the login settings; the other setting keeps its current value
+  async function saveLogin(changes) {
+    const next = {
+      refreshRevoked: vendor.refreshRevoked,
+      deniedPage: vendor.deniedPage,
+      ...changes,
+    }
+    setLoginSaving(true)
+    setLoginNote({ type: 'muted', text: 'Saving...' })
+    try {
+      const data = await sendJson('/api/vendor/login', 'PUT', next)
+      setVendor(current => ({ ...current, refreshRevoked: data.refreshRevoked, deniedPage: data.deniedPage }))
+      setDeniedForm(data.deniedPage ?? '')
+      setLoginNote({ type: 'success', text: 'Saved.' })
+    } catch (error) {
+      setLoginNote({ type: 'error', text: `Could not save. ${error.message}` })
+    } finally {
+      setLoginSaving(false)
+    }
+  }
+
+  function saveDeniedPage(event) {
+    event.preventDefault()
+    const deniedPage = deniedForm === '' ? null : Number(deniedForm)
+    if (deniedPage !== null && (!Number.isInteger(deniedPage) || deniedPage < 1)) {
+      setLoginNote({ type: 'error', text: 'Enter a page number of 1 or more, or leave it empty.' })
+      return
+    }
+    saveLogin({ deniedPage })
   }
 
   async function saveRateLimit(event) {
@@ -129,6 +164,44 @@ export default function VendorPanel() {
                 {vendor.outage ? 'Switch outage off' : 'Switch outage on'}
               </button>
             </div>
+          </section>
+
+          <section className="card">
+            <h2>Login</h2>
+            <div className="outage-row">
+              <div>
+                <strong>
+                  {vendor.refreshRevoked ? 'The refresh token is revoked.' : 'The refresh token is active.'}
+                </strong>
+                <p className="muted">A revoked login makes the next run ask for a reconnect.</p>
+              </div>
+              <button
+                className="button"
+                type="button"
+                onClick={() => saveLogin({ refreshRevoked: !vendor.refreshRevoked })}
+                disabled={loginSaving}
+              >
+                {vendor.refreshRevoked ? 'Restore the login' : 'Revoke the refresh token'}
+              </button>
+            </div>
+            <form onSubmit={saveDeniedPage}>
+              <div className="edit-grid">
+                <label>
+                  Page this login may not see (empty for none)
+                  <input
+                    className="field"
+                    type="number"
+                    min="1"
+                    value={deniedForm}
+                    onChange={event => setDeniedForm(event.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="actions">
+                <button className="button" type="submit" disabled={loginSaving}>Save</button>
+              </div>
+            </form>
+            {loginNote && <p className={`status ${loginNote.type}`}>{loginNote.text}</p>}
           </section>
 
           <section className="card">
