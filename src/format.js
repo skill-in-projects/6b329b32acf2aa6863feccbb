@@ -8,6 +8,7 @@ export const RUN_STATUS_LABELS = {
   running: 'Running',
   succeeded: 'Succeeded',
   failed: 'Failed',
+  stopped: 'Stopped',
 }
 
 export function formatAmount(amount) {

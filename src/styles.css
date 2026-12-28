@@ -266,6 +266,11 @@ th.amount {
   color: var(--danger);
 }
 
+.pill.stopped {
+  background: #fef3c7;
+  color: #92400e;
+}
+
 .pill.running {
   background: #dbeafe;
   color: var(--primary-dark);

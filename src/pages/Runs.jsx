@@ -6,6 +6,8 @@ export default function Runs() {
   const [runs, setRuns] = useState([])
   const [status, setStatus] = useState('loading')
   const [attempt, setAttempt] = useState(0)
+  const [syncing, setSyncing] = useState(false)
+  const [syncNote, setSyncNote] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -28,12 +30,34 @@ export default function Runs() {
     setAttempt(attempt + 1)
   }
 
+  async function syncNow() {
+    setSyncing(true)
+    setSyncNote({ type: 'muted', text: 'Syncing... this takes a few seconds.' })
+    try {
+      const run = await api('/api/runs/sync', { method: 'POST' })
+      setSyncNote({ type: run.status === 'succeeded' ? 'success' : 'error', text: run.message })
+      setAttempt(current => current + 1)
+    } catch (error) {
+      setSyncNote({ type: 'error', text: error.message || 'Could not start the sync. Try again.' })
+    } finally {
+      setSyncing(false)
+    }
+  }
+
   return (
     <main className="page">
       <h1>Runs</h1>
       <p className="lead">Each night sync run, with the pages read, the calls used and how it ended.</p>
 
       <div className="card">
+        <div className="outage-row">
+          <p className="muted">Each run reads the vendor documents from the first page and copies them into the team copy.</p>
+          <button className="button" type="button" onClick={syncNow} disabled={syncing}>
+            {syncing ? 'Syncing...' : 'Sync now'}
+          </button>
+        </div>
+        {syncNote && <p className={`status ${syncNote.type}`}>{syncNote.text}</p>}
+
         {status === 'loading' && <p className="status">Loading runs...</p>}
         {status === 'error' && (
           <p className="status error">

@@ -13,6 +13,7 @@ Each night the copy is meant to be pulled from the document vendor's API, so the
 ## API endpoints
 - `GET /api/documents?q=&kind=`: the team's copy (search and type filter, up to 200 rows).
 - `GET /api/runs`: the latest 20 sync runs.
+- `POST /api/runs/sync`: starts a sync run now (from page 1, pages of 4); answers when the run has finished or stopped.
 - `GET /api/vendor`: the outage state and the vendor's documents.
 - `PUT /api/vendor/outage`: body `{ "outage": true | false }`.
 - `PUT /api/vendor/documents/{id}`: body `{ "kind", "title", "supplier", "amount" }`.
@@ -26,6 +27,9 @@ Each night the copy is meant to be pulled from the document vendor's API, so the
 
 ## Decisions so far
 - App name: Capture Sync Desk.
-- The nightly pull from the vendor is not built yet. The Runs screen shows sample history until it is.
+- Step 1 (paging and stopping): a run always starts again from page 1, never from a saved page. Copying is an upsert, so repeated pages change nothing.
+- Sync now (Runs screen) starts a run. Switching the vendor outage on stops a run that is going, after its current page. A stopped run is recorded as "Stopped".
+- The vendor is a mock inside the app: it serves the vendor documents in pages of 4, with a short pause per page.
+- The nightly pull from the vendor is not scheduled yet. The Runs screen shows sample history plus any runs started with Sync now.
 - The database is only queried on user actions and page opens: no timers or background loops.
 - When the database is over its monthly limit, the app shows the "resting" page.
