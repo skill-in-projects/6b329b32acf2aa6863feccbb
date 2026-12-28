@@ -9,6 +9,7 @@ export const RUN_STATUS_LABELS = {
   succeeded: 'Completed',
   failed: 'Failed',
   stopped: 'Stopped',
+  partial: 'Partly done',
 }
 
 export function responseLabel(item) {

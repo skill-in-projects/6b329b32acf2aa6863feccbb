@@ -284,6 +284,11 @@ th.amount {
   display: block;
 }
 
+.pill.partial {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
 .pill.stopped {
   background: #fef3c7;
   color: #92400e;

@@ -34,7 +34,8 @@ Each night the copy is meant to be pulled from the document vendor's API, so the
 - Every try is recorded (page, try number, response, wait, calls made today). The daily quota of 50 calls is shown on the Runs page; it does not stop a run yet.
 - On the Vendor panel, "Too many requests" makes the vendor answer 429 for one page, a set number of times in a row, to test retries.
 - Step 3 (expired login token): the vendor's access token lasts 20 seconds. A page answered 401 "token expired" gets one refresh (refresh endpoint in the mock vendor) and one more try. A refused refresh (revoked login) stops the run with "Reconnect required"; the Runs page shows a red banner and the Reconnect button (token endpoint in the mock vendor).
-- A 401 right after a fresh token currently stops the run as Failed so a person looks first. The other choice (skip the page and carry on) is still open for the user to decide.
+- Decision (user): a page still refused with 401 after a fresh token is skipped, and the run continues. The run ends as "Partly done" and the message names the skipped pages. The reason given: one blocked folder should not stop the other documents. This also applies to a page the login may not see when no refresh was needed.
+- A refused refresh (revoked login) still stops the run with "Reconnect required".
 - Connection card on the Runs page: the access token countdown and the refreshes used in the latest run. The Vendor panel's Login card revokes the refresh token and sets a page the login may not see.
 - The nightly pull from the vendor is not scheduled yet. The Runs screen shows sample history plus any runs started with Sync now.
 - The database is only queried on user actions and page opens: no timers or background loops.
