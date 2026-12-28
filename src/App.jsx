@@ -1,18 +1,40 @@
-// The starting screen of a new app. Replace it with the app's real home page.
+import { useEffect, useState } from 'react'
+import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import Home from './pages/Home.jsx'
+import Documents from './pages/Documents.jsx'
+import Runs from './pages/Runs.jsx'
+import VendorPanel from './pages/VendorPanel.jsx'
+import Resting from './pages/Resting.jsx'
+import './styles.css'
+
 export default function App() {
+  const [resting, setResting] = useState(false)
+
+  useEffect(() => {
+    const showResting = () => setResting(true)
+    window.addEventListener('app-resting', showResting)
+    return () => window.removeEventListener('app-resting', showResting)
+  }, [])
+
+  if (resting) return <Resting />
+
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontFamily: 'system-ui, sans-serif',
-        color: '#6b7280',
-        background: '#ffffff',
-      }}
-    >
-      <p>Your app will appear here.</p>
-    </main>
+    <HashRouter>
+      <header className="topbar">
+        <span className="brand">Capture Sync Desk</span>
+        <nav className="nav-links">
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/documents">Documents</NavLink>
+          <NavLink to="/runs">Runs</NavLink>
+          <NavLink to="/vendor">Vendor panel</NavLink>
+        </nav>
+      </header>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/documents" element={<Documents />} />
+        <Route path="/runs" element={<Runs />} />
+        <Route path="/vendor" element={<VendorPanel />} />
+      </Routes>
+    </HashRouter>
   )
 }

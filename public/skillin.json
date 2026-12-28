@@ -1,0 +1,10 @@
+{
+  "name": "Capture Sync Desk",
+  "brief": "Capture Sync Desk keeps a back-office team's own copy of supplier invoices, purchase orders and contracts. Each night the copy is pulled from the document vendor's API. The team searches the documents, checks each run and manages vendor outages and vendor documents.",
+  "pages": [
+    {"name": "Home", "path": "/"},
+    {"name": "Documents", "path": "/#/documents"},
+    {"name": "Runs", "path": "/#/runs"},
+    {"name": "Vendor panel", "path": "/#/vendor"}
+  ]
+}

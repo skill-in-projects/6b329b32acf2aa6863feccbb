@@ -1,0 +1,217 @@
+import { Fragment, useEffect, useState } from 'react'
+import { api, sendJson } from '../api.js'
+import { KIND_LABELS, formatAmount } from '../format.js'
+
+export default function VendorPanel() {
+  const [vendor, setVendor] = useState({ outage: false, documents: [] })
+  const [status, setStatus] = useState('loading')
+  const [attempt, setAttempt] = useState(0)
+  const [outageNote, setOutageNote] = useState(null)
+  const [outageSaving, setOutageSaving] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [editNote, setEditNote] = useState(null)
+  const [editSaving, setEditSaving] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    api('/api/vendor')
+      .then(data => {
+        if (!active) return
+        setVendor(data)
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (active) setStatus('error')
+      })
+    return () => {
+      active = false
+    }
+  }, [attempt])
+
+  function retry() {
+    setStatus('loading')
+    setAttempt(attempt + 1)
+  }
+
+  async function toggleOutage() {
+    setOutageSaving(true)
+    setOutageNote({ type: 'muted', text: 'Saving...' })
+    try {
+      const data = await sendJson('/api/vendor/outage', 'PUT', { outage: !vendor.outage })
+      setVendor(current => ({ ...current, outage: data.outage }))
+      setOutageNote({ type: 'success', text: 'Saved.' })
+    } catch {
+      setOutageNote({ type: 'error', text: 'Could not save. Try again.' })
+    } finally {
+      setOutageSaving(false)
+    }
+  }
+
+  function startEdit(doc) {
+    setEditNote(null)
+    setEditing({ id: doc.id, kind: doc.kind, title: doc.title, supplier: doc.supplier, amount: String(doc.amount) })
+  }
+
+  async function saveEdit(event) {
+    event.preventDefault()
+    setEditSaving(true)
+    setEditNote({ type: 'muted', text: 'Saving...' })
+    try {
+      const updated = await sendJson(`/api/vendor/documents/${editing.id}`, 'PUT', {
+        kind: editing.kind,
+        title: editing.title,
+        supplier: editing.supplier,
+        amount: Number(editing.amount),
+      })
+      setVendor(current => ({
+        ...current,
+        documents: current.documents.map(doc => (doc.id === updated.id ? updated : doc)),
+      }))
+      setEditing(null)
+      setEditNote({ type: 'success', text: 'Saved.' })
+    } catch (error) {
+      setEditNote({ type: 'error', text: `Could not save. ${error.message}` })
+    } finally {
+      setEditSaving(false)
+    }
+  }
+
+  function changeEdit(field, value) {
+    setEditing(current => ({ ...current, [field]: value }))
+  }
+
+  return (
+    <main className="page">
+      <h1>Vendor panel</h1>
+      <p className="lead">Control the vendor side: switch an outage on or off, and edit the vendor documents.</p>
+
+      {status === 'loading' && <p className="status">Loading the vendor panel...</p>}
+      {status === 'error' && (
+        <p className="status error">
+          Could not load the vendor panel. <button className="button small secondary" type="button" onClick={retry}>Try again</button>
+        </p>
+      )}
+
+      {status === 'ready' && (
+        <>
+          <section className="card">
+            <h2>Outage</h2>
+            <div className="outage-row">
+              <div>
+                <strong>{vendor.outage ? 'The vendor is marked as down.' : 'The vendor is up.'}</strong>
+                {outageNote && <p className={`status ${outageNote.type}`}>{outageNote.text}</p>}
+              </div>
+              <button className="button" type="button" onClick={toggleOutage} disabled={outageSaving}>
+                {vendor.outage ? 'Switch outage off' : 'Switch outage on'}
+              </button>
+            </div>
+          </section>
+
+          <section className="card">
+            <h2>Vendor documents</h2>
+            {editNote && <p className={`status ${editNote.type}`}>{editNote.text}</p>}
+            {vendor.documents.length === 0 ? (
+              <p className="status muted">The vendor has no documents yet.</p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Type</th>
+                      <th>Supplier</th>
+                      <th className="amount">Amount</th>
+                      <th aria-label="Actions" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vendor.documents.map(doc => (
+                      <Fragment key={doc.id}>
+                        <tr>
+                          <td>{doc.title}</td>
+                          <td>{KIND_LABELS[doc.kind] ?? doc.kind}</td>
+                          <td>{doc.supplier}</td>
+                          <td className="amount">{formatAmount(doc.amount)}</td>
+                          <td>
+                            <button
+                              className="button small secondary"
+                              type="button"
+                              onClick={() => startEdit(doc)}
+                              disabled={editing !== null}
+                            >
+                              Edit
+                            </button>
+                          </td>
+                        </tr>
+                        {editing?.id === doc.id && (
+                          <tr>
+                            <td colSpan={5}>
+                              <form onSubmit={saveEdit}>
+                                <div className="edit-grid">
+                                  <label>
+                                    Type
+                                    <select
+                                      className="field"
+                                      value={editing.kind}
+                                      onChange={event => changeEdit('kind', event.target.value)}
+                                    >
+                                      {Object.entries(KIND_LABELS).map(([value, label]) => (
+                                        <option key={value} value={value}>{label}</option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label>
+                                    Title
+                                    <input
+                                      className="field"
+                                      value={editing.title}
+                                      onChange={event => changeEdit('title', event.target.value)}
+                                    />
+                                  </label>
+                                  <label>
+                                    Supplier
+                                    <input
+                                      className="field"
+                                      value={editing.supplier}
+                                      onChange={event => changeEdit('supplier', event.target.value)}
+                                    />
+                                  </label>
+                                  <label>
+                                    Amount
+                                    <input
+                                      className="field"
+                                      type="number"
+                                      min="0"
+                                      step="0.01"
+                                      value={editing.amount}
+                                      onChange={event => changeEdit('amount', event.target.value)}
+                                    />
+                                  </label>
+                                </div>
+                                <div className="actions">
+                                  <button className="button" type="submit" disabled={editSaving}>Save</button>
+                                  <button
+                                    className="button secondary"
+                                    type="button"
+                                    onClick={() => setEditing(null)}
+                                    disabled={editSaving}
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </form>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </main>
+  )
+}
