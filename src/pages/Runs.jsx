@@ -115,7 +115,7 @@ export default function Runs() {
       <div className="card">
         <div className="outage-row">
           <p className="muted">
-            Each run reads the vendor documents from the first page. A page the vendor answers with too many requests is tried again after 1 second, up to 3 times.
+            A run reads the vendor documents from the first page, or continues from the last saved page of a run that stopped. A page the vendor answers with too many requests is tried again after 1, 2 and then 4 seconds, up to 3 times.
           </p>
           <button className="button" type="button" onClick={syncNow} disabled={syncing}>
             {syncing ? 'Syncing...' : 'Sync now'}
