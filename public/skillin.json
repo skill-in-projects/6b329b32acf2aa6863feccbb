@@ -5,6 +5,7 @@
     {"name": "Home", "path": "/"},
     {"name": "Documents", "path": "/#/documents"},
     {"name": "Runs", "path": "/#/runs"},
-    {"name": "Vendor panel", "path": "/#/vendor"}
+    {"name": "Vendor panel", "path": "/#/vendor"},
+    {"name": "Failure Lab", "path": "/#/lab"}
   ]
 }

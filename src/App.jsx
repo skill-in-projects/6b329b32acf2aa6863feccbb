@@ -4,6 +4,7 @@ import Home from './pages/Home.jsx'
 import Documents from './pages/Documents.jsx'
 import Runs from './pages/Runs.jsx'
 import VendorPanel from './pages/VendorPanel.jsx'
+import FailureLab from './pages/FailureLab.jsx'
 import Resting from './pages/Resting.jsx'
 import './styles.css'
 
@@ -27,6 +28,7 @@ export default function App() {
           <NavLink to="/documents">Documents</NavLink>
           <NavLink to="/runs">Runs</NavLink>
           <NavLink to="/vendor">Vendor panel</NavLink>
+          <NavLink to="/lab">Failure Lab</NavLink>
         </nav>
       </header>
       <Routes>
@@ -34,6 +36,7 @@ export default function App() {
         <Route path="/documents" element={<Documents />} />
         <Route path="/runs" element={<Runs />} />
         <Route path="/vendor" element={<VendorPanel />} />
+        <Route path="/lab" element={<FailureLab />} />
       </Routes>
     </HashRouter>
   )

@@ -37,6 +37,9 @@ Each night the copy is meant to be pulled from the document vendor's API, so the
 - Decision (user): a page still refused with 401 after a fresh token is skipped, and the run continues. The run ends as "Partly done" and the message names the skipped pages. The reason given: one blocked folder should not stop the other documents. This also applies to a page the login may not see when no refresh was needed.
 - A refused refresh (revoked login) still stops the run with "Reconnect required".
 - Connection card on the Runs page: the access token countdown and the refreshes used in the latest run. The Vendor panel's Login card revokes the refresh token and sets a page the login may not see.
+- Step 4 (failure tests): the Failure Lab screen runs six fault scenarios against the sync job through a scripted vendor (practice data: 24 documents D-201 to D-224, 4 a page). Three broken build switches swap faulty behaviour into the job. Each scenario run is saved in test_runs. The same six run as .NET tests (Tests folder).
+- Decision (user): a scenario passes only when every document from the vendor's list is in the copy exactly once, with no extra copies. Calls used (budget 8) are shown for information and are not part of the pass rule.
+- Scenario runs copy into lab_documents (a scratch table) and never change the practice rows, the runs list or the tries log.
 - The nightly pull from the vendor is not scheduled yet. The Runs screen shows sample history plus any runs started with Sync now.
 - The database is only queried on user actions and page opens: no timers or background loops.
 - When the database is over its monthly limit, the app shows the "resting" page.
