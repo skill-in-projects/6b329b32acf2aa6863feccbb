@@ -11,6 +11,9 @@ export default function VendorPanel() {
   const [editing, setEditing] = useState(null)
   const [editNote, setEditNote] = useState(null)
   const [editSaving, setEditSaving] = useState(false)
+  const [rateForm, setRateForm] = useState({ page: '', tries: '0' })
+  const [rateNote, setRateNote] = useState(null)
+  const [rateSaving, setRateSaving] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -18,6 +21,7 @@ export default function VendorPanel() {
       .then(data => {
         if (!active) return
         setVendor(data)
+        setRateForm({ page: data.rateLimitPage ?? '', tries: String(data.rateLimitTries) })
         setStatus('ready')
       })
       .catch(() => {
@@ -44,6 +48,26 @@ export default function VendorPanel() {
       setOutageNote({ type: 'error', text: 'Could not save. Try again.' })
     } finally {
       setOutageSaving(false)
+    }
+  }
+
+  async function saveRateLimit(event) {
+    event.preventDefault()
+    const page = rateForm.page === '' ? null : Number(rateForm.page)
+    if (page !== null && (!Number.isInteger(page) || page < 1)) {
+      setRateNote({ type: 'error', text: 'Enter a page number of 1 or more, or leave it empty.' })
+      return
+    }
+    setRateSaving(true)
+    setRateNote({ type: 'muted', text: 'Saving...' })
+    try {
+      const data = await sendJson('/api/vendor/rate-limit', 'PUT', { page, tries: Number(rateForm.tries) })
+      setVendor(current => ({ ...current, rateLimitPage: data.page, rateLimitTries: data.tries }))
+      setRateNote({ type: 'success', text: 'Saved.' })
+    } catch (error) {
+      setRateNote({ type: 'error', text: `Could not save. ${error.message}` })
+    } finally {
+      setRateSaving(false)
     }
   }
 
@@ -105,6 +129,41 @@ export default function VendorPanel() {
                 {vendor.outage ? 'Switch outage off' : 'Switch outage on'}
               </button>
             </div>
+          </section>
+
+          <section className="card">
+            <h2>Too many requests</h2>
+            <p className="muted">Make the vendor answer with too many requests for one page, to see how a run handles it.</p>
+            <form onSubmit={saveRateLimit}>
+              <div className="edit-grid">
+                <label>
+                  Page (empty for none)
+                  <input
+                    className="field"
+                    type="number"
+                    min="1"
+                    value={rateForm.page}
+                    onChange={event => setRateForm(current => ({ ...current, page: event.target.value }))}
+                  />
+                </label>
+                <label>
+                  Answers in a row
+                  <select
+                    className="field"
+                    value={rateForm.tries}
+                    onChange={event => setRateForm(current => ({ ...current, tries: event.target.value }))}
+                  >
+                    {[0, 1, 2, 3, 4, 5].map(count => (
+                      <option key={count} value={count}>{count}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="actions">
+                <button className="button" type="submit" disabled={rateSaving}>Save</button>
+              </div>
+            </form>
+            {rateNote && <p className={`status ${rateNote.type}`}>{rateNote.text}</p>}
           </section>
 
           <section className="card">

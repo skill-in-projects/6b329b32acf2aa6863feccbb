@@ -30,6 +30,9 @@ Each night the copy is meant to be pulled from the document vendor's API, so the
 - Step 1 (paging and stopping): a run always starts again from page 1, never from a saved page. Copying is an upsert, so repeated pages change nothing.
 - Sync now (Runs screen) starts a run. Switching the vendor outage on stops a run that is going, after its current page. A stopped run is recorded as "Stopped".
 - The vendor is a mock inside the app: it serves the vendor documents in pages of 4, with a short pause per page.
+- Step 2 (429 "too many requests"): a page answered with 429 is tried again after 1 second, up to 3 retries. After the 3rd retry still failing, the run is Failed. Runs that finish normally are shown as Completed.
+- Every try is recorded (page, try number, response, wait, calls made today). The daily quota of 50 calls is shown on the Runs page; it does not stop a run yet.
+- On the Vendor panel, "Too many requests" makes the vendor answer 429 for one page, a set number of times in a row, to test retries.
 - The nightly pull from the vendor is not scheduled yet. The Runs screen shows sample history plus any runs started with Sync now.
 - The database is only queried on user actions and page opens: no timers or background loops.
 - When the database is over its monthly limit, the app shows the "resting" page.
